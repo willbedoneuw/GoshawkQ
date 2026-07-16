@@ -1,0 +1,8 @@
+# GoshawkQ has NO third-party Python dependencies.
+#
+# Everything uses the Python standard library (ctypes, urllib, json, threading).
+# The only external requirement is TDLib's shared library, libtdjson, which you
+# build/install on the server separately (see README.md). Point TDJSON_PATH at
+# it, or let GoshawkQ auto-discover it.
+#
+# Python 3.10+ is required.
