@@ -89,6 +89,10 @@ class LoginFlow:
         # What owner input we are currently waiting for (None or one of:
         # 'phone', 'email', 'email_code', 'code', 'password').
         self.pending: Optional[str] = None
+        # Guard: setTdlibParameters must be sent exactly once. TDLib emits the
+        # first authorization state both as an update AND as the reply to our
+        # getAuthorizationState kick, so the same state can arrive twice.
+        self._params_sent = False
         # Whether SMS was ever the current code type in this attempt.
         self._sms_seen = False
         # Whether we already spent our single official resend.
@@ -228,6 +232,10 @@ class LoginFlow:
         self._rep.auth_state(stype)
 
         if stype == "authorizationStateWaitTdlibParameters":
+            if self._params_sent:
+                self._rep.line("ignoring duplicate WaitTdlibParameters (params already sent)")
+                return
+            self._params_sent = True
             self._send_tdlib_parameters()
         elif stype == "authorizationStateWaitEncryptionKey":
             # Older TDLib builds still emit this; send an empty key.

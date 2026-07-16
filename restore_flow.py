@@ -44,6 +44,7 @@ class RestoreFlow:
         self.finished = threading.Event()
         self.success = False
         self.detail = ""
+        self._params_sent = False
 
     def run(self) -> bool:
         """Blocking: returns True if the session restored to Ready in time."""
@@ -86,6 +87,9 @@ class RestoreFlow:
         self._rep.auth_state(stype)
 
         if stype == "authorizationStateWaitTdlibParameters":
+            if self._params_sent:
+                return
+            self._params_sent = True
             self._send_parameters()
         elif stype == "authorizationStateWaitEncryptionKey":
             self._send({"@type": "checkDatabaseEncryptionKey", "encryption_key": ""})
